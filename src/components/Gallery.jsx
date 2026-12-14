@@ -1,10 +1,7 @@
 import { useEffect, useState } from 'react'
-import { Images, X } from 'lucide-react'
-
-const galleryCategories = ['All', 'School & Projects', 'Workspace & Setup', 'Hobbies & Life']
+import { X } from 'lucide-react'
 
 export default function Gallery({ items }) {
-  const [selectedCategory, setSelectedCategory] = useState('All')
   const [activePhoto, setActivePhoto] = useState(null)
 
   useEffect(() => {
@@ -18,50 +15,23 @@ export default function Gallery({ items }) {
     return () => window.removeEventListener('keydown', onKeyDown)
   }, [activePhoto])
 
-  const filteredItems =
-    selectedCategory === 'All'
-      ? items
-      : items.filter((item) => item.category === selectedCategory)
-
   return (
     <section
       id="gallery"
       className="border-t border-slate-200/80 py-16 dark:border-slate-800/80 sm:py-20"
     >
       <div className="mx-auto max-w-6xl px-4 sm:px-6">
-        <div className="mb-8 flex flex-col justify-between gap-4 sm:flex-row sm:items-end">
-          <div>
-            <p className="text-xs font-bold uppercase tracking-widest text-[#0284C7] dark:text-[#22D3EE]">
-              Photo Collection
-            </p>
-            <h2 className="mt-1 text-3xl font-bold tracking-tight text-slate-900 dark:text-white">
-              Picture Gallery
-            </h2>
-          </div>
-
-          <div className="flex flex-wrap gap-2" role="group" aria-label="Filter gallery photos">
-            {galleryCategories.map((category) => {
-              const active = selectedCategory === category
-              return (
-                <button
-                  key={category}
-                  type="button"
-                  onClick={() => setSelectedCategory(category)}
-                  className={`rounded-lg px-3 py-1.5 text-xs font-semibold transition ${
-                    active
-                      ? 'bg-[#0284C7] text-white dark:bg-[#22D3EE] dark:text-slate-950'
-                      : 'border border-slate-300 bg-white text-slate-700 hover:border-[#0284C7] dark:border-slate-700 dark:bg-slate-900 dark:text-slate-300 dark:hover:border-[#22D3EE]'
-                  }`}
-                >
-                  {category}
-                </button>
-              )
-            })}
-          </div>
+        <div className="mb-8">
+          <p className="text-xs font-bold uppercase tracking-widest text-[#0284C7] dark:text-[#22D3EE]">
+            Photo Collection
+          </p>
+          <h2 className="mt-1 text-3xl font-bold tracking-tight text-slate-900 dark:text-white">
+            Picture Gallery
+          </h2>
         </div>
 
         <div className="grid gap-6 sm:grid-cols-2 lg:grid-cols-4">
-          {filteredItems.map((item) => (
+          {items.map((item) => (
             <button
               key={item.id}
               type="button"
@@ -76,19 +46,10 @@ export default function Gallery({ items }) {
                 />
               </div>
 
-              <div className="flex flex-1 flex-col justify-between p-4">
-                <div>
-                  <span className="inline-flex items-center gap-1 text-[11px] font-semibold text-[#0284C7] dark:text-[#22D3EE]">
-                    <Images className="h-3.5 w-3.5" />
-                    {item.category}
-                  </span>
-                  <h3 className="mt-1 text-sm font-bold text-slate-900 dark:text-white">
-                    {item.title}
-                  </h3>
-                  <p className="mt-1 line-clamp-2 text-xs text-slate-600 dark:text-slate-300">
-                    {item.caption}
-                  </p>
-                </div>
+              <div className="p-4">
+                <h3 className="text-sm font-bold text-slate-900 dark:text-white">
+                  {item.title}
+                </h3>
               </div>
             </button>
           ))}
@@ -103,17 +64,12 @@ export default function Gallery({ items }) {
           >
             <div className="w-full max-w-2xl overflow-hidden rounded-2xl border border-slate-200 bg-white shadow-2xl dark:border-slate-800 dark:bg-slate-900">
               <div className="flex items-center justify-between border-b border-slate-200 px-5 py-3.5 dark:border-slate-800">
-                <div>
-                  <span className="text-xs font-semibold text-[#0284C7] dark:text-[#22D3EE]">
-                    {activePhoto.category}
-                  </span>
-                  <h3
-                    id="gallery-modal-title"
-                    className="text-base font-bold text-slate-900 dark:text-white"
-                  >
-                    {activePhoto.title}
-                  </h3>
-                </div>
+                <h3
+                  id="gallery-modal-title"
+                  className="text-base font-bold text-slate-900 dark:text-white"
+                >
+                  {activePhoto.title}
+                </h3>
                 <button
                   type="button"
                   onClick={() => setActivePhoto(null)}
@@ -127,12 +83,8 @@ export default function Gallery({ items }) {
               <img
                 src={activePhoto.image}
                 alt={activePhoto.title}
-                className="max-h-[65vh] w-full bg-slate-950 object-contain"
+                className="max-h-[70vh] w-full bg-slate-950 object-contain"
               />
-
-              <p className="px-5 py-3.5 text-sm text-slate-600 dark:text-slate-300">
-                {activePhoto.caption}
-              </p>
             </div>
           </div>
         )}

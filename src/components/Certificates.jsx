@@ -1,162 +1,169 @@
 import { useState } from 'react'
-import { Mail, Phone, Github, Send, CheckCircle2 } from 'lucide-react'
+import { Award, ExternalLink, X } from 'lucide-react'
 
-export default function Contact({ profile }) {
-  const [form, setForm] = useState({ name: '', email: '', message: '' })
-  const [error, setError] = useState('')
-  const [submitted, setSubmitted] = useState(false)
+export default function Certificates({ certificates }) {
+  const [selectedIssuer, setSelectedIssuer] = useState('All')
+  const [activeCert, setActiveCert] = useState(null)
 
-  const handleChange = (e) => {
-    const { name, value } = e.target
-    setForm((prev) => ({ ...prev, [name]: value }))
-    if (error) setError('')
-    if (submitted) setSubmitted(false)
-  }
+  const issuers = [
+    'All',
+    ...Array.from(new Set(certificates.map((c) => c.issuer).filter(Boolean))),
+  ]
 
-  const handleSubmit = (e) => {
-    e.preventDefault()
-    if (!form.name.trim() || !form.email.trim() || !form.message.trim()) {
-      setError('Please fill out your name, email, and message.')
-      return
-    }
-    if (!form.email.includes('@')) {
-      setError('Please enter a valid email address.')
-      return
-    }
-    setSubmitted(true)
-    setForm({ name: '', email: '', message: '' })
-  }
+  const visibleCerts =
+    selectedIssuer === 'All'
+      ? certificates
+      : certificates.filter((c) => c.issuer === selectedIssuer)
+
+  const isCredentialUrl =
+    activeCert?.credentialId &&
+    (activeCert.credentialId.startsWith('http://') ||
+      activeCert.credentialId.startsWith('https://'))
 
   return (
     <section
-      id="contact"
+      id="certificates"
       className="border-t border-slate-200/80 py-16 dark:border-slate-800/80 sm:py-20"
     >
       <div className="mx-auto max-w-6xl px-4 sm:px-6">
-        <div className="mb-10 max-w-2xl space-y-2">
-          <p className="text-xs font-bold uppercase tracking-widest text-[#0284C7] dark:text-[#22D3EE]">
-            Contact
-          </p>
-          <h2 className="text-3xl font-bold tracking-tight text-slate-900 dark:text-white">
-            Get in Touch
-          </h2>
-          <p className="text-sm text-slate-600 dark:text-slate-300">
-            Reach out for {profile.section} coursework questions, project notes, or connecting on GitHub.
-          </p>
+        <div className="mb-8 flex flex-col justify-between gap-4 sm:flex-row sm:items-end">
+          <div className="space-y-2">
+            <p className="text-xs font-bold uppercase tracking-widest text-[#0284C7] dark:text-[#22D3EE]">
+              Credentials
+            </p>
+            <h2 className="text-3xl font-bold tracking-tight text-slate-900 dark:text-white">
+              Certificates ({visibleCerts.length})
+            </h2>
+          </div>
+
+          <div className="flex flex-wrap gap-2">
+            {issuers.map((issuer) => {
+              const active = selectedIssuer === issuer
+              return (
+                <button
+                  key={issuer}
+                  type="button"
+                  onClick={() => setSelectedIssuer(issuer)}
+                  className={`rounded-lg px-3 py-1.5 text-xs font-semibold transition ${
+                    active
+                      ? 'bg-[#0284C7] text-white dark:bg-[#22D3EE] dark:text-slate-950'
+                      : 'border border-slate-300 bg-white text-slate-700 hover:border-[#0284C7] dark:border-slate-700 dark:bg-slate-900 dark:text-slate-300 dark:hover:border-[#22D3EE]'
+                  }`}
+                >
+                  {issuer}
+                </button>
+              )
+            })}
+          </div>
         </div>
 
-        <div className="grid gap-8 lg:grid-cols-12">
-          <div className="space-y-4 lg:col-span-5">
-            <div className="rounded-xl border border-slate-200 bg-white p-6 shadow-sm dark:border-slate-800 dark:bg-slate-900/70">
-              <div className="space-y-4 text-sm">
-                <a
-                  href={`mailto:${profile.schoolEmail}`}
-                  className="flex items-center gap-3 text-slate-700 hover:text-[#0284C7] dark:text-slate-200 dark:hover:text-[#22D3EE]"
-                >
-                  <Mail className="h-4 w-4 text-[#0284C7] dark:text-[#22D3EE]" />
-                  <span>{profile.schoolEmail}</span>
-                </a>
-
-                <div className="flex items-center gap-3 text-slate-700 dark:text-slate-200">
-                  <Phone className="h-4 w-4 text-[#0284C7] dark:text-[#22D3EE]" />
-                  <span>{profile.phone}</span>
+        <div className="grid gap-5 sm:grid-cols-2 lg:grid-cols-3">
+          {visibleCerts.map((cert) => (
+            <button
+              key={cert.id}
+              type="button"
+              onClick={() => setActiveCert(cert)}
+              className="flex flex-col justify-between rounded-xl border border-slate-200 bg-white p-5 text-left shadow-sm transition hover:border-[#0284C7] dark:border-slate-800 dark:bg-slate-900/70 dark:hover:border-[#22D3EE]"
+            >
+              <div>
+                <div className="mb-2 flex items-center justify-between gap-2">
+                  <span className="text-xs font-semibold text-[#0284C7] dark:text-[#22D3EE]">
+                    {cert.issuer}
+                  </span>
+                  <Award className="h-4 w-4 text-slate-400" />
                 </div>
+                <h3 className="text-base font-bold text-slate-900 dark:text-white">
+                  {cert.title}
+                </h3>
+              </div>
 
-                <a
-                  href={`https://github.com/${profile.githubUsername}`}
-                  target="_blank"
-                  rel="noreferrer"
-                  className="flex items-center gap-3 text-slate-700 hover:text-[#0284C7] dark:text-slate-200 dark:hover:text-[#22D3EE]"
+              <div className="mt-4 flex items-center justify-between border-t border-slate-100 pt-3 text-xs text-slate-500 dark:border-slate-800 dark:text-slate-400">
+                <span>{cert.date}</span>
+                <span className="font-semibold text-[#0284C7] dark:text-[#22D3EE]">
+                  Details
+                </span>
+              </div>
+            </button>
+          ))}
+        </div>
+
+        {activeCert && (
+          <div
+            className="fixed inset-0 z-50 flex items-center justify-center bg-slate-950/70 p-4"
+            onClick={() => setActiveCert(null)}
+          >
+            <div
+              className="w-full max-w-lg rounded-2xl border border-slate-200 bg-white p-6 shadow-xl dark:border-slate-800 dark:bg-slate-900"
+              onClick={(e) => e.stopPropagation()}
+            >
+              <div className="flex items-start justify-between gap-4">
+                <div>
+                  <p className="text-xs font-bold uppercase tracking-wider text-[#0284C7] dark:text-[#22D3EE]">
+                    {activeCert.issuer}
+                  </p>
+                  <h3 className="mt-1 text-xl font-bold text-slate-900 dark:text-white">
+                    {activeCert.title}
+                  </h3>
+                </div>
+                <button
+                  type="button"
+                  onClick={() => setActiveCert(null)}
+                  className="rounded-lg p-1.5 text-slate-500 hover:bg-slate-100 dark:text-slate-400 dark:hover:bg-slate-800"
+                  aria-label="Close certificate details"
                 >
-                  <Github className="h-4 w-4 text-[#0284C7] dark:text-[#22D3EE]" />
-                  <span>github.com/{profile.githubUsername}</span>
-                </a>
+                  <X className="h-5 w-5" />
+                </button>
+              </div>
+
+              <div className="mt-4 space-y-2.5 text-sm text-slate-600 dark:text-slate-300">
+                <p>
+                  <strong className="text-slate-900 dark:text-white">Date:</strong>{' '}
+                  {activeCert.date}
+                </p>
+                {activeCert.credentialId && (
+                  <p className="break-all">
+                    <strong className="text-slate-900 dark:text-white">
+                      Credential:
+                    </strong>{' '}
+                    {isCredentialUrl ? (
+                      <a
+                        href={activeCert.credentialId}
+                        target="_blank"
+                        rel="noreferrer"
+                        className="inline-flex items-center gap-1 font-semibold text-[#0284C7] hover:underline dark:text-[#22D3EE]"
+                      >
+                        <span>Open Statement of Accomplishment</span>
+                        <ExternalLink className="h-3.5 w-3.5" />
+                      </a>
+                    ) : (
+                      activeCert.credentialId
+                    )}
+                  </p>
+                )}
+                {activeCert.file && (
+                  <p className="break-all">
+                    <strong className="text-slate-900 dark:text-white">File:</strong>{' '}
+                    <a
+                      href={activeCert.file}
+                      target="_blank"
+                      rel="noreferrer"
+                      className="inline-flex items-center gap-1 font-semibold text-[#0284C7] hover:underline dark:text-[#22D3EE]"
+                    >
+                      <span>Open Certificate PDF</span>
+                      <ExternalLink className="h-3.5 w-3.5" />
+                    </a>
+                  </p>
+                )}
+                {activeCert.notes && (
+                  <p>
+                    <strong className="text-slate-900 dark:text-white">Notes:</strong>{' '}
+                    {activeCert.notes}
+                  </p>
+                )}
               </div>
             </div>
           </div>
-
-          <div className="lg:col-span-7">
-            <form
-              onSubmit={handleSubmit}
-              className="space-y-4 rounded-xl border border-slate-200 bg-white p-6 shadow-sm dark:border-slate-800 dark:bg-slate-900/70"
-            >
-              <div>
-                <label
-                  htmlFor="contact-name"
-                  className="mb-1 block text-xs font-semibold text-slate-700 dark:text-slate-200"
-                >
-                  Name
-                </label>
-                <input
-                  id="contact-name"
-                  name="name"
-                  type="text"
-                  value={form.name}
-                  onChange={handleChange}
-                  placeholder="Your name"
-                  className="w-full rounded-lg border border-slate-300 bg-slate-50 px-3.5 py-2 text-sm text-slate-900 focus:border-[#0284C7] focus:outline-none dark:border-slate-700 dark:bg-slate-950 dark:text-white dark:focus:border-[#22D3EE]"
-                />
-              </div>
-
-              <div>
-                <label
-                  htmlFor="contact-email"
-                  className="mb-1 block text-xs font-semibold text-slate-700 dark:text-slate-200"
-                >
-                  Email
-                </label>
-                <input
-                  id="contact-email"
-                  name="email"
-                  type="email"
-                  value={form.email}
-                  onChange={handleChange}
-                  placeholder="you@example.com"
-                  className="w-full rounded-lg border border-slate-300 bg-slate-50 px-3.5 py-2 text-sm text-slate-900 focus:border-[#0284C7] focus:outline-none dark:border-slate-700 dark:bg-slate-950 dark:text-white dark:focus:border-[#22D3EE]"
-                />
-              </div>
-
-              <div>
-                <label
-                  htmlFor="contact-message"
-                  className="mb-1 block text-xs font-semibold text-slate-700 dark:text-slate-200"
-                >
-                  Message
-                </label>
-                <textarea
-                  id="contact-message"
-                  name="message"
-                  rows={4}
-                  value={form.message}
-                  onChange={handleChange}
-                  placeholder="Write your message..."
-                  className="w-full rounded-lg border border-slate-300 bg-slate-50 px-3.5 py-2 text-sm text-slate-900 focus:border-[#0284C7] focus:outline-none dark:border-slate-700 dark:bg-slate-950 dark:text-white dark:focus:border-[#22D3EE]"
-                />
-              </div>
-
-              {error && (
-                <p className="text-xs font-medium text-rose-600 dark:text-rose-400">
-                  {error}
-                </p>
-              )}
-
-              {submitted && (
-                <div className="flex items-center gap-2 rounded-lg bg-emerald-50 p-3 text-xs font-semibold text-emerald-700 dark:bg-emerald-950/40 dark:text-emerald-300">
-                  <CheckCircle2 className="h-4 w-4 shrink-0" />
-                  <span>Message validated and ready in your session preview.</span>
-                </div>
-              )}
-
-              <button
-                type="submit"
-                className="inline-flex items-center gap-2 rounded-lg bg-[#0284C7] px-5 py-2.5 text-sm font-semibold text-white transition hover:bg-sky-700 dark:bg-[#22D3EE] dark:text-slate-950 dark:hover:bg-cyan-300"
-              >
-                <Send className="h-4 w-4" />
-                <span>Send Message</span>
-              </button>
-            </form>
-          </div>
-        </div>
+        )}
       </div>
     </section>
   )
